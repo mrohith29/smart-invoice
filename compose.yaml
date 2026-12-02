@@ -1,0 +1,19 @@
+# Local run: `docker compose up --build`, then http://localhost:8000
+#
+# Secrets come from `.env` on the host via `env_file`. That file is in both
+# .gitignore and .dockerignore, so the key is never committed and never baked
+# into an image layer -- a key copied into an image stays in that layer for
+# anyone who later pulls it.
+#
+# Hosted deployments do not use this file. Render reads the environment
+# variables declared in render.yaml, set as secrets in its dashboard.
+
+services:
+  app:
+    build: .
+    image: smart-invoice
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped

@@ -1,0 +1,6 @@
+-r requirements.txt
+
+# Only needed to generate the test invoice fixtures and run the verification
+# script. Not imported by the application.
+reportlab==5.1.3
+pillow==13.0.0

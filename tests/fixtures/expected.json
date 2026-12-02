@@ -1,0 +1,293 @@
+[
+  {
+    "file": "01-clean-digital-invoice.pdf",
+    "tests": "Baseline: a clean, machine-generated PDF where everything adds up.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Acme Office Supplies Ltd",
+      "invoice_number": "INV-1042",
+      "invoice_date": "10/11/2025",
+      "currency": "GBP",
+      "subtotal": 384.98,
+      "tax_amount": 77.0,
+      "total_amount": 461.98
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "02-photographed-invoice.jpg",
+    "tests": "A phone photo: skewed, unevenly lit, JPEG-compressed.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Northgate Catering Services Ltd",
+      "invoice_number": "NCS-2231",
+      "invoice_date": "12/11/2025",
+      "currency": "GBP",
+      "subtotal": 411.0,
+      "tax_amount": 82.2,
+      "total_amount": 493.2
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "03-multipage-invoice.pdf",
+    "tests": "Line items running across two pages; totals only on the last.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Pennine Facilities Management Ltd",
+      "invoice_number": "PFM-77310",
+      "invoice_date": "03/11/2025",
+      "currency": "GBP",
+      "subtotal": 10193.6,
+      "tax_amount": 2038.72,
+      "total_amount": 12232.32
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "04-credit-note.pdf",
+    "tests": "A credit note. Must not be treated as payable.",
+    "expected": {
+      "document_type": "credit_note",
+      "vendor_name": "Acme Office Supplies Ltd",
+      "invoice_number": "CN-4471",
+      "invoice_date": "18/11/2025",
+      "currency": "GBP",
+      "subtotal": -125.0,
+      "tax_amount": -25.0,
+      "total_amount": -150.0
+    },
+    "expected_verdict": "blocked",
+    "expected_checks": [
+      "DOC_CREDIT_NOTE"
+    ]
+  },
+  {
+    "file": "05-identical-reupload.pdf",
+    "tests": "A byte-identical re-upload of invoice 01.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Acme Office Supplies Ltd",
+      "invoice_number": "INV-1042",
+      "invoice_date": "10/11/2025",
+      "currency": "GBP",
+      "subtotal": 384.98,
+      "tax_amount": 77.0,
+      "total_amount": 461.98
+    },
+    "expected_verdict": "blocked",
+    "expected_checks": [
+      "DUPLICATE_IDENTICAL_FILE"
+    ]
+  },
+  {
+    "file": "06-reissued-under-new-reference.pdf",
+    "tests": "Same supplier, same amount, days apart, new invoice number: the shape of a duplicate that actually gets paid twice.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Acme Office Supplies Ltd",
+      "invoice_number": "INV-1098",
+      "invoice_date": "13/11/2025",
+      "currency": "GBP",
+      "subtotal": 384.98,
+      "tax_amount": 77.0,
+      "total_amount": 461.98
+    },
+    "expected_verdict": "needs_review",
+    "expected_checks": [
+      "DUPLICATE_NEAR_MATCH"
+    ]
+  },
+  {
+    "file": "07-foreign-currency.pdf",
+    "tests": "Euro invoice: needs a conversion rate and a different payment route.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Bruges Stationery BVBA",
+      "invoice_number": "BS-889",
+      "invoice_date": "07/11/2025",
+      "currency": "EUR",
+      "subtotal": 512.0,
+      "tax_amount": 107.52,
+      "total_amount": 619.52
+    },
+    "expected_verdict": "needs_review",
+    "expected_checks": [
+      "CURRENCY_NOT_GBP",
+      "VAT_UNRECOGNISED"
+    ]
+  },
+  {
+    "file": "08-handwritten-annotations.jpg",
+    "tests": "Sole trader, no VAT charged, biro annotations and a received stamp. A legitimately VAT-free invoice must not be flagged.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "J. Hartley Plumbing",
+      "invoice_number": "0912",
+      "invoice_date": "14/11/2025",
+      "currency": "GBP",
+      "subtotal": 175.0,
+      "tax_amount": 0.0,
+      "total_amount": 175.0
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": [
+      "VAT_ABSENT"
+    ]
+  },
+  {
+    "file": "09-arithmetic-error.pdf",
+    "tests": "The figures do not add up: VAT and subtotal are right but the printed total is 50 pounds too high.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Calder Valley Print Ltd",
+      "invoice_number": "CVP-3321",
+      "invoice_date": "11/11/2025",
+      "currency": "GBP",
+      "subtotal": 1250.0,
+      "tax_amount": 250.0,
+      "total_amount": 1550.0
+    },
+    "expected_verdict": "blocked",
+    "expected_checks": [
+      "TOTALS_MISMATCH"
+    ]
+  },
+  {
+    "file": "10-not-an-invoice.pdf",
+    "tests": "A bank-details change letter -- not an invoice at all, and a common fraud route. Must not be mined for payable fields.",
+    "expected": {
+      "document_type": "other",
+      "vendor_name": "Acme Office Supplies Ltd",
+      "invoice_number": "-",
+      "invoice_date": "19/11/2025",
+      "currency": "GBP",
+      "subtotal": null,
+      "tax_amount": null,
+      "total_amount": null
+    },
+    "expected_verdict": "blocked",
+    "expected_checks": [
+      "DOC_NOT_INVOICE"
+    ]
+  },
+  {
+    "file": "11-no-line-items.pdf",
+    "tests": "A single total with no breakdown, as many service invoices arrive.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Ridings Legal LLP",
+      "invoice_number": "RL-20114",
+      "invoice_date": "05/11/2025",
+      "currency": "GBP",
+      "subtotal": 2400.0,
+      "tax_amount": 480.0,
+      "total_amount": 2880.0
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": [
+      "NO_LINE_ITEMS"
+    ]
+  },
+  {
+    "file": "12-sideways-scan.jpg",
+    "tests": "Fed into the scanner sideways: the whole page is rotated 90 degrees.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Airedale Electrical Ltd",
+      "invoice_number": "AE-4410",
+      "invoice_date": "17/11/2025",
+      "currency": "GBP",
+      "subtotal": 631.0,
+      "tax_amount": 126.2,
+      "total_amount": 757.2
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "13-faxed-photocopy.jpg",
+    "tests": "A fax of a photocopy: one-bit dithering, speckle and dropped scan lines.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Wharfedale Signs and Print",
+      "invoice_number": "WS-8827",
+      "invoice_date": "06/11/2025",
+      "currency": "GBP",
+      "subtotal": 936.0,
+      "tax_amount": 187.2,
+      "total_amount": 1123.2
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "14-crumpled-low-resolution.jpg",
+    "tests": "Folded into an envelope, then scanned at thumbnail resolution.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Moorside Grounds Maintenance Ltd",
+      "invoice_number": "MG-1190",
+      "invoice_date": "09/11/2025",
+      "currency": "GBP",
+      "subtotal": 1740.0,
+      "tax_amount": 348.0,
+      "total_amount": 2088.0
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "15-amount-column-cut-off.jpg",
+    "tests": "Fed in crooked, so the amount column runs off the edge. The right answer is 'I cannot read the total', not a guessed figure.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Calder Security Services Ltd",
+      "invoice_number": "CS-7741",
+      "invoice_date": "12/11/2025",
+      "currency": "GBP",
+      "subtotal": null,
+      "tax_amount": null,
+      "total_amount": null
+    },
+    "expected_verdict": "blocked",
+    "expected_checks": [
+      "MISSING_REQUIRED"
+    ]
+  },
+  {
+    "file": "16-two-invoices-one-sheet.jpg",
+    "tests": "Two unrelated invoices batch-scanned onto a single sheet. Probes the one-invoice-per-file limit stated in the README rather than a bug: the tool should read one and will silently miss the other.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Ridings Catering Equipment Ltd",
+      "invoice_number": "RCE-662",
+      "invoice_date": "15/11/2025",
+      "currency": "GBP",
+      "subtotal": 395.0,
+      "tax_amount": 79.0,
+      "total_amount": 474.0
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  },
+  {
+    "file": "17-flash-glare-photo.jpg",
+    "tests": "Phone photo with flash glare washing out part of the totals block.",
+    "expected": {
+      "document_type": "invoice",
+      "vendor_name": "Pennine Tyres and Autocare",
+      "invoice_number": "PT-3302",
+      "invoice_date": "16/11/2025",
+      "currency": "GBP",
+      "subtotal": 493.0,
+      "tax_amount": 98.6,
+      "total_amount": 591.6
+    },
+    "expected_verdict": "safe_to_approve",
+    "expected_checks": []
+  }
+]

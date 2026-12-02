@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+frontend/node_modules/
+# Vite builds straight into app/static (see frontend/vite.config.ts), which is
+# a build artifact, not source: the Docker image rebuilds it from scratch.
+app/static/
+notes.txt
+.claude
+scripts/

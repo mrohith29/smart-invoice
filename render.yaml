@@ -1,0 +1,17 @@
+# Render blueprint. The free web service sleeps after inactivity, so the first
+# request after a quiet spell takes roughly a minute to answer -- noted above
+# the live link in the README so a reviewer does not read it as broken.
+services:
+  - type: web
+    name: smart-invoice
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: smart-invoice
