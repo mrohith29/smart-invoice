@@ -4,7 +4,12 @@ Upload a supplier invoice, see the fields read from it, and — the part that
 matters — see which are safe to act on and which need a person to look at the
 paper.
 
-> **Live link:** _not yet deployed — see "Deploying"._
+> **Live:** **https://smart-invoice-lq6z.onrender.com/** — free Render
+> instance, so if it has been idle a while the first request takes about a
+> minute to wake. That is the free tier, not a hung app.
+>
+> **Walkthrough:**
+> [5-minute video](https://drive.google.com/file/d/1ufOX4Obcxywi4cYPZHT3OmBi9sshaAw1/view?usp=sharing)
 
 | Section | What it covers |
 | --- | --- |
@@ -342,4 +347,8 @@ as not done.
 
 <a id="demo"></a>
 
-## Demo: _link to a 3–5 minute video — to be recorded_
+## Demo: [a 5-minute walkthrough of the deployed app](https://drive.google.com/file/d/1ufOX4Obcxywi4cYPZHT3OmBi9sshaAw1/view?usp=sharing)
+
+A clerk reads an invoice, the checks explain the verdict, the clerk submits it,
+and an approver — who cannot edit the figures — releases it for payment. Live
+at **https://smart-invoice-lq6z.onrender.com/**.
