@@ -111,8 +111,17 @@ regime means swapping a checksum.
 
 Also: sterling, dates day-first, one invoice per sheet, a cloud model
 acceptable for a prototype but no real supplier data, and a human always
-presses the button. Three that deserve naming:
+presses the button. Four that deserve naming:
 
+- **Everything is built with Europe in view.** The customer is read as a UK
+  local authority, so the defaults are European throughout: sterling, dates
+  read day-first, VAT numbers checked the way HMRC checks them, and a euro
+  invoice flagged for a person rather than quietly converted. The deployment
+  blueprint pins the Frankfurt region for the same reason — the data sits
+  where the council answers for it, under UK and EU data-protection rules.
+  The honest exception is the extraction call, which goes to a US model
+  provider: fine for a prototype, and the first thing that would have to
+  change before real supplier data went near it.
 - **One file at a time.** I assumed the job is completed one file per scan, so
   there is no multi-select and no batch queue. It keeps the review screen
   honest — one document, one set of figures, one decision — and it is the
